@@ -1,0 +1,6 @@
+{
+  "name": "MailCraft — Automatic Email Response Generator",
+  "description": "Chrome Manifest V3 extension and Express/Prisma/Claude backend for drafting editable, tone-matched Gmail replies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ReplyTone {
+  FORMAL
+  FRIENDLY
+  CONCISE
+  APOLOGETIC
+}
+
+enum ReplyLength {
+  SHORT
+  MEDIUM
+  DETAILED
+}
+
+enum EmailIntent {
+  INQUIRY
+  COMPLAINT
+  MEETING_REQUEST
+  FOLLOW_UP
+  OTHER
+}
+
+enum EmailPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model User {
+  id        String         @id @default(cuid())
+  googleSub String         @unique
+  email     String         @unique
+  name      String
+  picture   String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  settings  UserSettings?
+  replies   ReplyHistory[]
+
+  @@index([email])
+}
+
+model UserSettings {
+  id            String      @id @default(cuid())
+  userId        String      @unique
+  defaultTone   ReplyTone   @default(FRIENDLY)
+  defaultLength ReplyLength @default(MEDIUM)
+  signature     String      @default("")
+  language      String      @default("English")
+  saveHistory   Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ReplyHistory {
+  id        String        @id @default(cuid())
+  userId    String
+  sender    String
+  subject   String
+  tone      ReplyTone
+  length    ReplyLength
+  intent    EmailIntent
+  priority  EmailPriority
+  draft     String
+  language  String        @default("English")
+  createdAt DateTime      @default(now())
+
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+}
